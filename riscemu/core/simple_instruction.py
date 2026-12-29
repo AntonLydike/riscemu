@@ -28,6 +28,9 @@ class SimpleInstruction(Instruction):
         self.args = args
         self._addr = addr
 
+    def has_integer_literal(self, num: int) -> bool:
+        return _INT_IMM_RE.fullmatch(self.args[num]) is not None
+
     @property
     def addr(self) -> int:
         return self._addr + self.context.base_address
