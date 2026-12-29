@@ -8,6 +8,7 @@ from .instruction_set import InstructionSet, ASSERT_LEN
 
 from ..colors import FMT_DEBUG, FMT_NONE
 from ..syscall import Syscall
+from ..core import SimpleInstruction
 from ..core import Instruction, Int32, UInt32, UserModeCPU, LaunchDebuggerException
 
 
@@ -99,6 +100,14 @@ class RV32I(InstructionSet):
         self.regs.set(dst, self.regs.get(src1) >> (imm.abs_value & 0b11111))
 
     def instruction_add(self, ins: "Instruction"):
+        if (
+            self.cpu.conf.add_accept_imm
+            and isinstance(ins, SimpleInstruction)
+            and len(ins.args) == 3
+            and ins.has_integer_literal(2)
+        ):
+            return self.instruction_addi(ins)
+
         dst, rs1, rs2 = self.parse_rd_rs_rs(ins)
         self.regs.set(dst, rs1 + rs2)
 
